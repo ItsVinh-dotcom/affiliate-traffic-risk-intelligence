@@ -349,7 +349,7 @@ AP-TRIS/
 ├── 04_powerbi/                # PBIP dashboard, screenshots, wireframe, DAX measures
 ├── 05_pipeline_automation/    # Daily ETL & alerts, recurring Excel reports
 ├── 06_insights/               # Business insights
-├── docs/                      # Supporting notes
+├── archive/                   # Personal working notes
 └── requirements.txt
 ```
 

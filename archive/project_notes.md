@@ -1,4 +1,4 @@
-# AP-TRIS — Cheat sheet phỏng vấn (DA mạng affiliate)
+# AP-TRIS — Ghi chú dự án
 
 > Đọc phần 1 và 2 trước. Phần 3 và 4 đọc nếu còn thời gian.
 > Mọi con số dưới đây mình đã tính lại trực tiếp từ data trong repo.
