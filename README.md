@@ -1,65 +1,68 @@
 # Affiliate Performance & Traffic Risk Intelligence System (AP-TRIS)
 
-[![Domain: Affiliate Marketing](<https://img.shields.io/badge/Domain-Affiliate%20Marketing-blue.svg>)](#)
-[![Data: 1M simulated clicks](<https://img.shields.io/badge/Data-1M%20simulated%20clicks-brightgreen.svg>)](#)
-[![Stack: SQL | Power BI | Python](<https://img.shields.io/badge/Stack-SQL%20%7C%20Power%20BI%20%7C%20Python-orange.svg>)](#)
+**One shared source of truth for an affiliate network: KPI tracking, fraud detection, partner reconciliation, A/B testing, and cohort analysis.**
 
-> ⚠️ **Lưu ý về dữ liệu:** Toàn bộ dữ liệu trong dự án là **dữ liệu giả lập** do script `01_data/generate_1m_data.py` sinh ra (seed cố định = 42, có thể tái lập). Tên ngân hàng và nhãn hàng chỉ dùng để mô phỏng bối cảnh. Giá trị hoa hồng và tỷ lệ duyệt là giả định, không phải số liệu thật của bất kỳ đối tác nào.
+![SQL](https://img.shields.io/badge/SQL-4479A1?logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
+![Domain](https://img.shields.io/badge/Domain-Affiliate%20Marketing-blue)
+![Data](https://img.shields.io/badge/Data-1M%20simulated%20clicks-brightgreen)
+
+> [!NOTE]
+> **All data is simulated.** It is created by `01_data/generate_1m_data.py` (fixed seed = 42, so it can be recreated). Bank and brand names are only used to set the scene. Commission values and approval rates are assumptions, not real numbers from any partner.
 
 ---
 
-## Câu chuyện dự án (đọc trong 30 giây)
+## The Story in 30 Seconds
 
-> Tôi đóng vai **Data Analyst đứng giữa team tối ưu chiến dịch và team traffic** của một mạng affiliate (tình huống mô phỏng).
+> I play the role of a **Data Analyst working between the Campaign team and the Traffic team** of an affiliate network (simulated case).
 >
-> 1. **Xung đột:** team traffic muốn cắt kênh TikTok vì tỷ lệ duyệt thấp, team chiến dịch nhận phàn nàn "lead rác" từ ngân hàng. Hai bên dùng hai bộ số khác nhau.
-> 2. **Xây nền:** star schema + SQL + dashboard Power BI → một nguồn số liệu chung cho cả hai team.
-> 3. **Điều tra:** tỷ lệ duyệt thấp của TikTok đến từ **1 publisher gian lận**. Mở rộng ra: **5 publisher bot, 41,8 triệu VNĐ** hoa hồng trả sai. Loại nhóm này ra thì các kênh ngang nhau → **không cắt TikTok**, mà tạm giữ hoa hồng đơn đáng ngờ.
-> 4. **Chốt tiền cho đúng:** đối soát với advertiser bằng SQL ghép 2 nguồn dữ liệu.
-> 5. **Câu hỏi tiếp theo:** A/B test chính sách hoa hồng (volume tăng nhưng lãi chưa chắc) và cohort để chọn kênh tuyển publisher (SEO có LTV gấp ~2,3 lần Facebook).
+> 1. **Conflict:** The Traffic team wants to cut the TikTok channel because of its low approval rate. The Campaign team gets "junk lead" complaints from banks. Each team uses different numbers.
+> 2. **Build the base:** Star schema + SQL + Power BI dashboard → one shared source of numbers for both teams.
+> 3. **Investigate:** TikTok's low approval rate comes from **1 fraud publisher**. Looking wider: **5 bot publishers, 41.8 million VND** in wrong commission payments. Without this group, all channels perform the same → **do not cut TikTok**, hold commission on suspicious orders instead.
+> 4. **Get the money right:** Reconcile with advertisers using SQL that joins 2 data sources.
+> 5. **Next questions:** A/B test a new commission policy (volume goes up, but profit is not proven) and cohort analysis to choose where to recruit publishers (SEO has ~2.3x the LTV of Facebook).
+
+![Dashboard overview](04_powerbi/dashboard_screenshots/page1_overview.png)
+
+*Page 1 of the Power BI dashboard: KPI overview for both teams (simulated data, Aug–Sep 2026). Dashboard labels are in Vietnamese.*
 
 ---
 
-![Dashboard tổng quan](04_powerbi/dashboard_screenshots/page1_overview.png)
+## 1. Background: Two Teams, Two Sets of Numbers
 
-*Trang 1 của dashboard Power BI: KPI tổng quan cho cả hai team (dữ liệu mô phỏng 08–09/2026).*
+An affiliate network sits between two sides:
 
----
+- **Publishers** (TikTok creators, media buyers, SEO sites, Zalo/Telegram communities...) want more clicks and higher commission.
+- **Advertisers** (banks, finance companies, brands) only pay for orders or applications that are **approved**.
 
-## 1. Bối cảnh: hai team, hai bộ số
+Inside the network, two teams look at the same problem from different sides *(simulated case)*:
 
-Một mạng affiliate đứng giữa hai bên:
+| Team | Focus | Question for the analyst |
+|---|---|---|
+| **Traffic** (works with publishers) | Volume, EPC, publisher retention | "TikTok's approval rate is low. Should we cut it?" |
+| **Campaign** (works with advertisers) | Approval rate, lead quality, reconciliation | "The bank says our leads are junk. Where do they come from?" |
 
-- **Publisher** (KOC TikTok, media buyer, SEO, cộng đồng Zalo/Telegram...) muốn nhiều click và hoa hồng cao.
-- **Advertiser** (ngân hàng, công ty tài chính, nhãn hàng) chỉ trả tiền cho đơn hoặc hồ sơ **được duyệt**.
+The analyst's job: give both teams **one shared source of numbers**, find the root cause, and suggest actions.
 
-Bên trong sàn, hai team nhìn cùng một vấn đề từ hai phía *(tình huống mô phỏng)*:
+### Simulated Data Size
 
-| Team                                                         | Mối quan tâm                                  | Câu hỏi đặt cho DA                                     |
-| ------------------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------------- |
-| **Traffic** (làm việc với publisher)                | Volume, EPC, giữ chân publisher               | "Tỷ lệ duyệt kênh TikTok thấp, có nên cắt không?" |
-| **Tối ưu chiến dịch** (làm việc với advertiser) | Tỷ lệ duyệt, chất lượng lead, đối soát | "Ngân hàng phàn nàn lead rác, nguồn từ đâu?"      |
-
-Vai trò của DA: đưa ra **một nguồn số liệu chung**, tìm nguyên nhân gốc và đề xuất hành động cho cả hai team.
-
-### Quy mô dữ liệu mô phỏng
-
-| Thành phần                                 | Số lượng                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Click                                        | 1.000.000                                                                                                                      |
-| Chuyển đổi (lead/đơn)                   | 49.006                                                                                                                         |
-| Publisher                                    | 250 (6 kênh traffic, 4 hạng: Bronze / Silver / Gold / Platinum)                                                              |
-| Offer                                        | 25 (Ngân hàng – Tài chính, Làm đẹp, Sức khỏe, TMĐT, App, Giáo dục)                                                |
-| Thời gian                                   | 2 tháng (08–09/2026)                                                                                                         |
-| Publisher gian lận được cài sẵn        | 5 (dùng để kiểm chứng các rule phát hiện)                                                                              |
-| Lịch sử publisher (cho phân tích cohort) | 1.200 publisher từng đăng ký, 12 tháng (10/2025–09/2026), trong đó 250 publisher managed có dữ liệu click chi tiết |
-| File đối soát của advertiser             | 2 tháng, dùng làm nguồn dữ liệu thứ 2 cho bài toán đối soát                                                        |
+| Item | Count |
+|---|---|
+| Clicks | 1,000,000 |
+| Conversions (leads/orders) | 49,006 |
+| Publishers | 250 (6 traffic channels, 4 tiers: Bronze / Silver / Gold / Platinum) |
+| Offers | 25 (Banking & Finance, Beauty, Health, E-commerce, Apps, Education) |
+| Period | 2 months (Aug–Sep 2026) |
+| Planted fraud publishers | 5 (used to test the detection rules) |
+| Publisher history (for cohorts) | 1,200 registered publishers over 12 months (Oct 2025 – Sep 2026); 250 managed publishers have detailed click data |
+| Advertiser reconciliation files | 2 months, used as the second data source for reconciliation |
 
 ---
 
-## 2. Xây nền: một nguồn số liệu chung
+## 2. Building the Base: One Shared Source of Numbers
 
-### 2.1. Mô hình dữ liệu (Star Schema)
+### 2.1. Data Model (Star Schema)
 
 ```mermaid
 erDiagram
@@ -110,41 +113,41 @@ erDiagram
     }
 ```
 
-### 2.2. Bộ KPI
+### 2.2. KPIs
 
-| Chỉ số                  | Công thức                            | Ý nghĩa                                                                    |
-| :------------------------ | :------------------------------------- | :--------------------------------------------------------------------------- |
-| **CR %**            | Conversions / Clicks                   | Hiệu quả chuyển click thành đơn                                        |
-| **Approval Rate %** | Approved / Conversions                 | Tỷ lệ hồ sơ được advertiser duyệt                                    |
-| **Gross Margin**    | Advertiser Revenue − Publisher Payout | Phần sàn giữ lại                                                         |
-| **Margin %**        | Gross Margin / Revenue                 | Tỷ suất lợi nhuận gộp                                                   |
-| **EPC**             | Publisher Payout / Clicks              | Hoa hồng trung bình mỗi click (publisher so với chi phí CPC của mình) |
+| Metric | Formula | Meaning |
+|:---|:---|:---|
+| **CR %** | Conversions / Clicks | How well clicks turn into orders |
+| **Approval Rate %** | Approved / Conversions | Share of orders approved by the advertiser |
+| **Gross Margin** | Advertiser Revenue − Publisher Payout | What the network keeps |
+| **Margin %** | Gross Margin / Revenue | Gross profit rate |
+| **EPC** | Publisher Payout / Clicks | Average commission per click (publishers compare it with their own CPC cost) |
 
-**Kết quả tổng quan (tính từ dữ liệu mô phỏng):**
+**Overall results (from simulated data):**
 
-| KPI                 | Giá trị                                      |
-| ------------------- | ---------------------------------------------- |
-| CR                  | 4,90%                                          |
-| Approval Rate       | 61,8% (69,7% nếu loại 5 publisher gian lận) |
-| Doanh thu gộp      | 5,89 tỷ VNĐ                                  |
-| Hoa hồng publisher | 4,22 tỷ VNĐ                                  |
-| Lợi nhuận gộp    | 1,67 tỷ VNĐ (margin 28,4%)                   |
-| EPC                 | ~4.219 VNĐ/click                              |
+| KPI | Value |
+|---|---|
+| CR | 4.90% |
+| Approval Rate | 61.8% (69.7% without the 5 fraud publishers) |
+| Gross revenue | 5.89 billion VND |
+| Publisher commission | 4.22 billion VND |
+| Gross margin | 1.67 billion VND (28.4%) |
+| EPC | ~4,219 VND/click |
 
 ### 2.3. SQL (`02_sql/`)
 
-Các script viết theo cú pháp **PostgreSQL** và đã được chạy thử trên DuckDB.
+Scripts use **PostgreSQL** syntax and were tested on DuckDB.
 
-| File                                 | Nội dung                                                                                                                                       |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01_schema_setup.sql`              | DDL star schema và index                                                                                                                       |
-| `02_kpi_metrics.sql`               | Báo cáo theo offer, xếp hạng publisher (`DENSE_RANK`, `SUM() OVER ()`), so sánh kênh traffic                                          |
-| `03_fraud_detection.sql`           | 3 rule phát hiện gian lận (xem mục 3)                                                                                                       |
-| `04_cohort_analysis.sql`           | Cohort publisher: ma trận retention (pivot bằng`FILTER`), LTV cộng dồn theo kênh (`SUM() OVER`)                                        |
-| `05_advertiser_reconciliation.sql` | Đối soát tháng:`FULL OUTER JOIN` tracking của sàn với file advertiser, phân loại sai lệch, tính doanh thu được xuất hóa đơn |
-| `06_weekly_wow_report.sql`         | Báo cáo tuần: KPI từng offer so với tuần trước bằng`LAG()`, tự gắn cờ offer tụt tỷ lệ duyệt hoặc tụt lãi                   |
+| File | What it does |
+|---|---|
+| `01_schema_setup.sql` | Star schema DDL and indexes |
+| `02_kpi_metrics.sql` | Report by offer, publisher ranking (`DENSE_RANK`, `SUM() OVER ()`), channel comparison |
+| `03_fraud_detection.sql` | 3 fraud detection rules (see section 3) |
+| `04_cohort_analysis.sql` | Publisher cohorts: retention matrix (pivot with `FILTER`), cumulative LTV by channel (`SUM() OVER`) |
+| `05_advertiser_reconciliation.sql` | Monthly reconciliation: `FULL OUTER JOIN` network tracking with the advertiser file, classify differences, calculate billable revenue |
+| `06_weekly_wow_report.sql` | Weekly report: offer KPIs vs. last week with `LAG()`, auto-flag offers with falling approval rate or profit |
 
-Ví dụ: xếp hạng publisher theo lợi nhuận mang về cho sàn.
+Example: rank publishers by the profit they bring to the network.
 
 ```sql
 SELECT
@@ -162,252 +165,259 @@ ORDER BY profit_rank
 LIMIT 20;
 ```
 
-### 2.4. Dashboard Power BI (`04_powerbi/`)
+### 2.4. Power BI Dashboard (`04_powerbi/`)
 
-File `dashboard_main.pbip` gồm 3 trang:
+`dashboard_main.pbip` has 3 pages:
 
-| Trang                             | Người xem                     | Nội dung chính                                                                                                                                                             |
-| --------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Tổng quan**           | Quản lý, cả hai team         | 6 thẻ KPI (doanh thu, lãi gộp, margin %, đơn duyệt, tỷ lệ duyệt, EPC); doanh thu & lãi theo ngày; theo ngành hàng; xếp hạng offer                             |
-| **2. Chiến dịch & Kênh** | Team traffic, team chiến dịch | **Tỷ lệ duyệt theo kênh trước & sau khi loại gian lận**; phân tán offer (tỷ lệ duyệt × lãi gộp); bảng chi tiết offer                                 |
-| **3. Rủi ro gian lận**    | Team chiến dịch, kế toán    | Thẻ cảnh báo (lead nghi bot, publisher gắn cờ, hoa hồng trả sai); phân phối thời gian click → điền form; lý do từ chối; bảng chấm điểm rủi ro publisher |
+| Page | Audience | Main content |
+|---|---|---|
+| **1. Overview** | Managers, both teams | 6 KPI cards (revenue, gross margin, margin %, approved orders, approval rate, EPC); daily revenue & profit; by vertical; offer ranking |
+| **2. Campaigns & Channels** | Traffic team, Campaign team | **Approval rate by channel, before and after removing fraud**; offer scatter (approval rate × gross margin); offer detail table |
+| **3. Fraud Risk** | Campaign team, Accounting | Alert cards (suspected bot leads, flagged publishers, wrong payouts); click-to-form time distribution; rejection reasons; publisher risk score table |
 
-**Trang 1 – Tổng quan:** xem ảnh ở đầu README.
+**Page 1 – Overview:** see the image at the top.
 
-**Trang 2 – Chiến dịch & Kênh**
+**Page 2 – Campaigns & Channels**
 
-![Trang 2 – Chiến dịch & Kênh](04_powerbi/dashboard_screenshots/page2_campaign_channel.png)
+![Page 2 – Campaigns & Channels](04_powerbi/dashboard_screenshots/page2_campaign_channel.png)
 
-*Điểm cần chú ý: biểu đồ thanh "trước & sau khi loại gian lận" là nơi bắt đầu cuộc điều tra ở mục 3.*
+*Look at: the "before & after removing fraud" bar chart. This is where the investigation in section 3 starts.*
 
-**Trang 3 – Rủi ro gian lận**
+**Page 3 – Fraud Risk**
 
-![Trang 3 – Rủi ro gian lận](04_powerbi/dashboard_screenshots/page3_risk.png)
+![Page 3 – Fraud Risk](04_powerbi/dashboard_screenshots/page3_risk.png)
 
-*Điểm cần chú ý: 4 thẻ cảnh báo (5.935 lead nghi bot · 12,1% · 5 publisher · 41,8 triệu VNĐ) và bảng rủi ro với 5 publisher gian lận ở đầu bảng.*
+*Look at: the 4 alert cards (5,935 suspected bot leads · 12.1% · 5 publishers · 41.8 million VND) and the risk table, with the 5 fraud publishers at the top.*
 
-Bố cục chi tiết ở [`04_powerbi/dashboard_wireframe.md`](04_powerbi/dashboard_wireframe.md); toàn bộ 22 measure DAX ở [`04_powerbi/dax_measures.md`](04_powerbi/dax_measures.md).
+Layout details: [`04_powerbi/dashboard_wireframe.md`](04_powerbi/dashboard_wireframe.md). All 22 DAX measures: [`04_powerbi/dax_measures.md`](04_powerbi/dax_measures.md).
 
-> Đường dẫn dữ liệu được gom vào một tham số Power Query `DataFolder`. Khi mở trên máy khác, chỉ cần vào **Transform data → Edit parameters**, trỏ `DataFolder` tới thư mục `01_data\lakehouse\` rồi bấm **Refresh**.
+> All data paths use one Power Query parameter, `DataFolder`. On another computer, go to **Transform data → Edit parameters**, point `DataFolder` to `01_data\lakehouse\`, then click **Refresh**.
 >
-> Model có bảng `dim_date` và quy đổi timestamp sang giờ Việt Nam (UTC+7).
+> The model has a `dim_date` table and converts timestamps to Vietnam time (UTC+7).
 
 ---
 
-## 3. Điều tra: tỷ lệ duyệt thấp là do kênh hay do gian lận?
+## 3. Investigation: Is the Low Approval Rate Caused by the Channel or by Fraud?
 
-**Bước 1 – Dấu hiệu.** Trên dashboard, TikTok Creator có tỷ lệ duyệt 60%, trong khi Facebook và Telegram/Zalo khoảng 70%.
+**Step 1 – The signal.** On the dashboard, TikTok Creator has a 60% approval rate, while Facebook and Telegram/Zalo are around 70%.
 
-![Tỷ lệ duyệt theo kênh, trước và sau khi loại gian lận](04_powerbi/dashboard_screenshots/zoom_channel_approval.png)
+![Approval rate by channel, before and after removing fraud](04_powerbi/dashboard_screenshots/zoom_channel_approval.png)
 
-*TikTok và SEO thấp hơn hẳn khi nhìn số thô (cột cam), nhưng ngang các kênh khác sau khi loại publisher gắn cờ (cột xanh).*
+*TikTok and SEO look much lower in the raw numbers (orange), but match the other channels after flagged publishers are removed (blue).*
 
-**Bước 2 – Đào sâu.** Tách theo publisher thì thấy một publisher trong kênh TikTok (`PUB_042`) có tỷ lệ duyệt chỉ ~4%, và các đơn được điền form trong 1–3 giây.
+**Step 2 – Dig deeper.** Split by publisher: one TikTok publisher (`PUB_042`) has an approval rate of only ~4%, and its forms are filled in 1–3 seconds.
 
-**Bước 3 – Mở rộng bằng 3 rule** (`02_sql/03_fraud_detection.sql`):
+**Step 3 – Widen the search with 3 rules** (`02_sql/03_fraud_detection.sql`):
 
-| Rule                          | Ngưỡng                                                            | Kết quả trên dữ liệu                                                   |
-| ----------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Time-to-convert bất thường | Điền form < 5 giây (người dùng thật có trung vị ~22 phút) | 5.935 lead, toàn bộ trong khoảng 1–3 giây                              |
-| Cụm IP                       | ≥ 3 đơn từ cùng 1 IP trong 1 ngày                             | Traffic gian lận dồn về 6 IP thuộc dải`113.161.44.x`                 |
-| Tỷ lệ duyệt thấp          | ≥ 20 đơn và Approval Rate < 15%                                 | 5 publisher có tỷ lệ duyệt ~4–6%, trong khi trung bình sàn là 61,8% |
+| Rule | Threshold | Result |
+|---|---|---|
+| Unusual time-to-convert | Form filled in < 5 seconds (real users: median ~22 minutes) | 5,935 leads, all in 1–3 seconds |
+| IP cluster | ≥ 3 orders from the same IP in 1 day | Fraud traffic comes from 6 IPs in the `113.161.44.x` range |
+| Low approval rate | ≥ 20 orders and Approval Rate < 15% | 5 publishers at ~4–6%, vs. the network average of 61.8% |
 
-Cả 3 rule cùng chỉ ra **5 publisher**: `PUB_042`, `PUB_077`, `PUB_091`, `PUB_142`, `PUB_188`. Nhóm này chiếm ~12% click và 12% đơn. Có **269 đơn** của nhóm vẫn lọt qua khâu duyệt, tương ứng **41,8 triệu VNĐ** hoa hồng trả sai. File kế toán `accounting_monthly_payout.csv` tự động chuyển 5 publisher này sang trạng thái `HOLD (FRAUD AUDIT)`.
+All 3 rules point to the same **5 publishers**: `PUB_042`, `PUB_077`, `PUB_091`, `PUB_142`, `PUB_188`. This group makes up ~12% of clicks and 12% of orders. **269 of their orders** still passed approval, which means **41.8 million VND** in wrong commission. The accounting file `accounting_monthly_payout.csv` automatically moves these 5 publishers to `HOLD (FRAUD AUDIT)`.
 
 <table>
 <tr>
-<td width="50%"><img src="04_powerbi/dashboard_screenshots/zoom_ttc_distribution.png" alt="Phân phối thời gian click đến điền form"></td>
-<td width="50%"><img src="04_powerbi/dashboard_screenshots/zoom_publisher_risk_table.png" alt="Bảng chấm điểm rủi ro publisher"></td>
+<td width="50%"><img src="04_powerbi/dashboard_screenshots/zoom_ttc_distribution.png" alt="Click-to-form time distribution"></td>
+<td width="50%"><img src="04_powerbi/dashboard_screenshots/zoom_publisher_risk_table.png" alt="Publisher risk score table"></td>
 </tr>
 <tr>
-<td><em>~6.000 đơn điền form dưới 5 giây, trong khi nhóm 5–60 giây gần như trống: người thật không điền nhanh như vậy, đây là dấu hiệu bot.</em></td>
-<td><em>5 publisher bị gắn cờ nằm đầu bảng, cùng số lead nghi bot và tiền trả sai.</em></td>
+<td><em>~6,000 orders filled in under 5 seconds, while the 5–60 second range is almost empty. Real people cannot fill a form this fast: this is a bot signal.</em></td>
+<td><em>The 5 flagged publishers are at the top, with their suspected bot leads and wrong payouts.</em></td>
 </tr>
 </table>
 
-**Bước 4 – Kiểm tra lại kết luận ban đầu.** Loại 5 publisher gian lận ra rồi so sánh lại các kênh:
+**Step 4 – Re-check the first conclusion.** Remove the 5 fraud publishers and compare channels again:
 
-| Kênh                   | Tỷ lệ duyệt (toàn bộ) | Tỷ lệ duyệt (đã loại gian lận) |
-| ----------------------- | -------------------------- | ------------------------------------- |
-| TikTok Creator          | 60,0%                      | 70,7%                                 |
-| SEO Content Hub         | 53,3%                      | 69,0%                                 |
-| Google Ads Specialist   | 60,8%                      | 69,5%                                 |
-| Facebook Media Buyer    | 70,2%                      | 70,2%                                 |
-| Telegram/Zalo Community | 70,2%                      | 70,2%                                 |
-| YouTube Reviewer        | 69,4%                      | 69,4%                                 |
+| Channel | Approval rate (all) | Approval rate (fraud removed) |
+|---|---|---|
+| TikTok Creator | 60.0% | 70.7% |
+| SEO Content Hub | 53.3% | 69.0% |
+| Google Ads Specialist | 60.8% | 69.5% |
+| Facebook Media Buyer | 70.2% | 70.2% |
+| Telegram/Zalo Community | 70.2% | 70.2% |
+| YouTube Reviewer | 69.4% | 69.4% |
 
-**Kết luận cho hai team:**
+**Conclusion for both teams:**
 
-- **Team traffic:** không nên cắt TikTok. Vấn đề nằm ở vài publisher cụ thể, không phải ở cả kênh.
-- **Team chiến dịch:** nguồn "lead rác" chính là 5 publisher này. Đề xuất tạm giữ hoa hồng (hold payout) tự động cho đơn có time-to-convert < 5 giây, và audit publisher có tỷ lệ duyệt < 15%.
-
----
-
-## 4. Chốt tiền cho đúng: đối soát với advertiser
-
-Cuối tháng, số đơn được duyệt theo tracking của sàn phải khớp với số liệu advertiser xác nhận, rồi mới xuất hóa đơn và trả hoa hồng.
-
-`02_sql/05_advertiser_reconciliation.sql` thực hiện việc này:
-
-- `FULL OUTER JOIN` hai nguồn dữ liệu: tracking của sàn và file advertiser gửi về (`click_id = sub_id`).
-- Phân loại 5 loại sai lệch: thiếu ở advertiser, thiếu trong tracking, lệch trạng thái, lệch tiền, đơn pending đã được chốt.
-- Tách riêng khoản "đơn pending được ngân hàng chốt duyệt" để không báo động nhầm.
-
-![Đối soát tháng 09/2026](01_data/exports/reports/recon_2026-09.png)
-
-*Trái: số đơn và số tiền lệch theo từng loại sai lệch. Phải: chênh lệch không giải thích được theo advertiser; màu đỏ là advertiser lệch quá 3%, cần escalate. Biểu đồ do `recurring_reports.py` tự sinh cùng file Excel.*
-
-Kết quả tháng 09/2026: chênh lệch không giải thích được **−2,1%**. Kết quả SQL khớp với bản Python (`05_pipeline_automation/recurring_reports.py`). Script Python cũng xuất báo cáo tuần và file đối soát ra Excel.
+- **Traffic team:** Do not cut TikTok. The problem is a few specific publishers, not the whole channel.
+- **Campaign team:** The "junk leads" come from these 5 publishers. Suggest an automatic payout hold for orders with time-to-convert < 5 seconds, and an audit of publishers with approval rate < 15%.
 
 ---
 
-## 5. Câu hỏi tiếp theo từ hai team
+## 4. Getting the Money Right: Advertiser Reconciliation
 
-### 5.1. Team traffic: "Có nên đổi sang hoa hồng bậc thang để kéo volume?" → A/B test (`03_analysis/ab_testing_payout.py`)
+At the end of each month, approved orders in the network's tracking must match the numbers the advertiser confirms. Only then can the network send invoices and pay commission.
 
-**Câu hỏi kinh doanh:** chuyển offer Ngân hàng – Tài chính từ hoa hồng cố định sang hoa hồng bậc thang (giảm 12% hoa hồng cơ bản, thưởng 60.000 VNĐ/đơn khi publisher vượt 30 đơn duyệt/tháng) thì lãi của sàn có tăng không?
+`02_sql/05_advertiser_reconciliation.sql` does this:
 
-**Thiết kế:** chính sách áp dụng cho từng publisher, nên **đơn vị chia nhóm là publisher**, không phải click.
+- `FULL OUTER JOIN` of the two sources: network tracking and the advertiser's file (`click_id = sub_id`).
+- Classifies 5 types of difference: missing at advertiser, missing in tracking, status mismatch, amount mismatch, pending order now approved.
+- Separates "pending orders later approved by the bank", to avoid false alarms.
 
-| Bước            | Dữ liệu                                                          | Kết quả                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Baseline       | Thật (245 publisher, đã loại nhóm gian lận)                  | Trung bình 21,1 đơn duyệt/publisher/tháng, độ lệch chuẩn 38,6 (rất lệch)                                                                              |
-| 2. Power analysis | Thật                                                              | Chia ngẫu nhiên đơn giản: chỉ phát hiện được mức tăng ≥ 66%                                                                                        |
-| 3. A/A test       | Thật                                                              | Chia theo**cặp publisher tương đồng (matched pairs)**: hai nhóm cân bằng (p = 0,72), MDE giảm mạnh                                               |
-| 4. Thử nghiệm   | **Mô phỏng** (giả định nhóm B tăng ~15% sản lượng) | Sản lượng tăng**+14,1%** (p < 0,001); lãi sàn tăng +14,1% nhưng **không có ý nghĩa thống kê** (p = 0,13; khoảng tin cậy 95% chứa 0) |
+![Reconciliation for September 2026](01_data/exports/reports/recon_2026-09.png)
 
-![Kết quả A/B test](03_analysis/outputs/ab_test_results.png)
+*Left: number of orders and amount of difference by type. Right: unexplained difference by advertiser; red means over 3% and needs escalation. The chart is created by `recurring_reports.py` together with the Excel file.*
 
-*Volume tăng có ý nghĩa thống kê (khoảng tin cậy nằm hẳn bên phải 0); lãi của sàn thì khoảng tin cậy vẫn cắt qua 0, nên chưa kết luận được.*
+Result for September 2026: unexplained difference of **−2.1%**. The SQL result matches the Python version (`05_pipeline_automation/recurring_reports.py`). The Python script also exports the weekly report and reconciliation file to Excel.
 
-**Kết luận:** chính sách làm tăng sản lượng, nhưng chưa đủ bằng chứng là tăng lãi. Chưa nên triển khai toàn bộ. Nên chạy lâu hơn hoặc dùng CUPED (dữ liệu kỳ trước) để giảm nhiễu. Quyết định dựa trên **lãi của sàn**, không dựa trên sản lượng.
+---
 
-### 5.2. Team phát triển publisher: "Nên tuyển publisher từ kênh nào?" → Cohort (`03_analysis/cohort_retention.py`, `02_sql/04_cohort_analysis.sql`)
+## 5. Next Questions from the Two Teams
 
-**Câu hỏi kinh doanh:** publisher đến từ kênh nào thì ở lại lâu và mang về nhiều lãi nhất? Team Publisher Development nên đầu tư vào đâu?
+### 5.1. Traffic team: "Should we switch to tiered commission to increase volume?" → A/B Test (`03_analysis/ab_testing_payout.py`)
 
-**Định nghĩa:**
+**Business question:** If Banking & Finance offers move from fixed commission to tiered commission (base commission -12%, plus a 60,000 VND bonus per order when a publisher passes 30 approved orders/month), does the network make more profit?
 
-- **Cohort:** nhóm publisher theo tháng đăng ký.
-- **Active:** có ít nhất 1 đơn được duyệt trong tháng.
-- **Logo retention:** % publisher của cohort còn active ở tháng M+k. Mẫu số là toàn bộ cohort, kể cả người chưa từng kích hoạt.
-- **Revenue retention:** lãi của cohort ở tháng M+k so với tháng M+1 (tháng đầy đủ đầu tiên).
-- **LTV-3:** lãi cộng dồn sau 3 tháng, chia cho **mỗi publisher đăng ký**.
+**Design:** The policy applies per publisher, so the **unit of randomization is the publisher**, not the click.
+
+| Step | Data | Result |
+|---|---|---|
+| 1. Baseline | Real (245 publishers, fraud group removed) | Average 21.1 approved orders/publisher/month, std. dev. 38.6 (very skewed) |
+| 2. Power analysis | Real | With simple random split: can only detect a lift of ≥ 66% |
+| 3. A/A test | Real | Split by **matched pairs of similar publishers**: groups are balanced (p = 0.72), MDE drops a lot |
+| 4. Experiment | **Simulated** (group B assumed ~15% more volume) | Volume **+14.1%** (p < 0.001); network profit +14.1% but **not statistically significant** (p = 0.13; 95% CI includes 0) |
+
+![A/B test results](03_analysis/outputs/ab_test_results.png)
+
+*Volume lift is significant (the confidence interval is fully above 0). For network profit, the interval still crosses 0, so there is no conclusion yet.*
+
+**Conclusion:** The policy increases volume, but there is not enough evidence that it increases profit. Do not roll it out yet. Run the test longer or use CUPED (pre-period data) to reduce noise. Decide based on **network profit**, not volume.
+
+### 5.2. Publisher Development team: "Which channel should we recruit publishers from?" → Cohort Analysis (`03_analysis/cohort_retention.py`, `02_sql/04_cohort_analysis.sql`)
+
+**Business question:** Publishers from which channel stay longest and bring the most profit? Where should the Publisher Development team invest?
+
+**Definitions:**
+
+- **Cohort:** publishers grouped by sign-up month.
+- **Active:** at least 1 approved order in the month.
+- **Logo retention:** % of the cohort still active in month M+k. The base is the full cohort, including publishers who never activated.
+- **Revenue retention:** cohort profit in month M+k compared with month M+1 (the first full month).
+- **LTV-3:** cumulative profit after 3 months, divided by **every registered publisher**.
 
 ![Cohort retention heatmap](03_analysis/outputs/cohort_retention_heatmap.png)
 
-![LTV theo kênh tuyển publisher](03_analysis/outputs/cohort_ltv_by_channel.png)
+![LTV by recruitment channel](03_analysis/outputs/cohort_ltv_by_channel.png)
 
-*Lãi cộng dồn trên mỗi publisher đăng ký, từ M+0 đến M+3: SEO dẫn đầu, Facebook Media Buyer thấp nhất dù kích hoạt nhanh nhất.*
+*Cumulative profit per registered publisher, M+0 to M+3: SEO leads, Facebook Media Buyer is lowest even though it activates fastest.*
 
-| Kênh                   | Kích hoạt | Còn active ở M+3 | LTV-3 / publisher đăng ký |
-| ----------------------- | ----------- | ------------------ | ---------------------------- |
-| SEO Content Hub         | 71%         | 59%                | 4,26 triệu VNĐ             |
-| Google Ads Specialist   | 74%         | 47%                | 3,46 triệu VNĐ             |
-| Telegram/Zalo Community | 69%         | 38%                | 3,19 triệu VNĐ             |
-| TikTok Creator          | 74%         | 47%                | 3,10 triệu VNĐ             |
-| YouTube Reviewer        | 83%         | 60%                | 2,74 triệu VNĐ             |
-| Facebook Media Buyer    | 83%         | 42%                | 1,85 triệu VNĐ             |
+| Channel | Activated | Active at M+3 | LTV-3 / registered publisher |
+|---|---|---|---|
+| SEO Content Hub | 71% | 59% | 4.26 million VND |
+| Google Ads Specialist | 74% | 47% | 3.46 million VND |
+| Telegram/Zalo Community | 69% | 38% | 3.19 million VND |
+| TikTok Creator | 74% | 47% | 3.10 million VND |
+| YouTube Reviewer | 83% | 60% | 2.74 million VND |
+| Facebook Media Buyer | 83% | 42% | 1.85 million VND |
 
-**Insight:**
+**Insights:**
 
-1. **Khoảng 24% publisher đăng ký nhưng không bao giờ kích hoạt.** Trong số đã kích hoạt, chỉ khoảng 65% còn hoạt động ở M+3. Có hai đòn bẩy: onboarding trong 30 ngày đầu, và giữ chân sớm.
-2. **Facebook Media Buyer kích hoạt nhanh nhất (83%) nhưng LTV thấp nhất.** Nhóm này vào nhanh, đi nhanh: traffic trả phí dừng ngay khi EPC giảm. SEO kích hoạt chậm hơn nhưng bền và có LTV cao nhất.
-3. **Revenue retention > 100% sau M+1.** Publisher ở lại thường tăng dần sản lượng, nên một publisher giữ được có giá trị lớn hơn nhiều so với con số tháng đầu.
-4. **Cohort 12/2025 có retention vượt trội (51% ở M+6).** Lý do là cohort này có 40% publisher managed, so với khoảng 20% ở các cohort khác. Khác biệt đến từ **cơ cấu cohort**, không phải vì "tháng 12 tốt hơn". Phải tách managed và long-tail trước khi kết luận.
+1. **About 24% of publishers sign up but never activate.** Of those who activate, only about 65% are still active at M+3. Two levers: onboarding in the first 30 days, and early retention.
+2. **Facebook Media Buyers activate fastest (83%) but have the lowest LTV.** They come fast and leave fast: paid traffic stops as soon as EPC drops. SEO activates slower, but stays longer and has the highest LTV.
+3. **Revenue retention > 100% after M+1.** Publishers who stay usually grow their volume, so a retained publisher is worth much more than their first month suggests.
+4. **The Dec 2025 cohort has much better retention (51% at M+6).** The reason: 40% of this cohort are managed publishers, vs. about 20% in other cohorts. The difference comes from **cohort mix**, not because "December is better". Separate managed and long-tail publishers before drawing conclusions.
 
-**Lưu ý chất lượng dữ liệu:** có 9 publisher-tháng phát sinh hoạt động trước ngày đăng ký. Script tự báo cáo và loại bỏ các dòng này.
+**Data quality note:** 9 publisher-months show activity before the sign-up date. The script reports and removes these rows.
 
-> Lịch sử 12 tháng là dữ liệu mô phỏng (`01_data/generate_publisher_history.py`). Tỷ lệ churn theo kênh là **giả định đầu vào** và được ghi rõ trong script. Mục đích của phần này là thể hiện phương pháp. Hoạt động tháng 8–9 của 250 publisher managed lấy từ dữ liệu chi tiết.
-
----
-
-## 6. Tổng kết & đề xuất
-
-| # | Phát hiện                                                                          | Đề xuất                                                                            | Team liên quan         |
-| - | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ----------------------- |
-| 1 | Tỷ lệ duyệt thấp của TikTok là do 1 publisher gian lận, không phải do kênh | Không cắt kênh; đánh giá kênh trên dữ liệu đã loại traffic gắn cờ      | Traffic                 |
-| 2 | 5 publisher bot, 41,8 triệu VNĐ trả sai                                           | Tự động hold payout với đơn < 5 giây; audit publisher có tỷ lệ duyệt < 15% | Chiến dịch, Kế toán |
-| 3 | Ngân hàng – Tài chính: 40% click nhưng 42,5% lợi nhuận gộp                  | Ưu tiên account management cho đối tác ngân hàng                               | Chiến dịch            |
-| 4 | Hoa hồng bậc thang tăng volume nhưng chưa chứng minh được tăng lãi        | Chưa triển khai; chạy test lâu hơn                                               | Traffic                 |
-| 5 | Facebook kích hoạt nhanh nhưng LTV thấp nhất; SEO có LTV gấp ~2,3 lần        | Đánh giá kênh tuyển publisher bằng LTV, không bằng số đăng ký             | Phát triển publisher  |
-
-**Bài học chung:** phải loại nhiễu (gian lận, cơ cấu cohort) trước khi kết luận, và ra quyết định dựa trên **lãi của sàn** chứ không dựa trên volume.
+> The 12-month history is simulated (`01_data/generate_publisher_history.py`). Churn rates by channel are **input assumptions** and are written in the script. This section shows the method. Aug–Sep activity of the 250 managed publishers comes from the detailed data.
 
 ---
 
-## Phụ lục A. Cấu trúc dữ liệu
+## 6. Summary & Recommendations
 
-Dữ liệu được tổ chức theo 3 tầng. File lưu dạng **CSV nén gzip**. Khi máy có `pyarrow`, script tự động ghi ra Parquet thay cho CSV.
+| # | Finding | Recommendation | Team |
+|---|---|---|---|
+| 1 | TikTok's low approval rate comes from 1 fraud publisher, not the channel | Keep the channel; judge channels on data with flagged traffic removed | Traffic |
+| 2 | 5 bot publishers, 41.8 million VND paid by mistake | Auto-hold payout for orders < 5 seconds; audit publishers with approval rate < 15% | Campaign, Accounting |
+| 3 | Banking & Finance: 40% of clicks but 42.5% of gross margin | Prioritize account management for bank partners | Campaign |
+| 4 | Tiered commission increases volume, but higher profit is not proven | Do not roll out yet; run the test longer | Traffic |
+| 5 | Facebook activates fast but has the lowest LTV; SEO has ~2.3x the LTV | Judge recruitment channels by LTV, not by sign-up count | Publisher Development |
+
+**Main lesson:** Remove noise (fraud, cohort mix) before drawing conclusions, and decide based on **network profit**, not volume.
+
+---
+
+## Project Structure
+
+```
+AP-TRIS/
+├── 01_data/                   # Data generators, lakehouse, sources, exports
+├── 02_sql/                    # Schema, KPIs, fraud rules, cohorts, reconciliation, weekly report
+├── 03_analysis/               # A/B test and cohort analysis (Python) + output charts
+├── 04_powerbi/                # PBIP dashboard, screenshots, wireframe, DAX measures
+├── 05_pipeline_automation/    # Daily ETL & alerts, recurring Excel reports
+├── 06_insights/               # Business insights
+├── docs/                      # Supporting notes
+└── requirements.txt
+```
+
+### Data Layers
+
+Data is organized in 3 layers and saved as **gzip-compressed CSV**. If `pyarrow` is installed, the scripts write Parquet instead.
 
 ```text
 01_data/
 ├── lakehouse/
-│   ├── bronze/   fact_clicks.csv.gz (1.000.000 dòng), fact_conversions.csv.gz (49.006 dòng)
-│   ├── silver/   dim_publishers, dim_offers, fact_conversions_cleansed (đã ghép thông tin offer)
-│   └── gold/     daily_campaign_kpi (KPI theo ngày × offer), publisher_risk_scoring (điểm rủi ro publisher)
+│   ├── bronze/   fact_clicks.csv.gz (1,000,000 rows), fact_conversions.csv.gz (49,006 rows)
+│   ├── silver/   dim_publishers, dim_offers, fact_conversions_cleansed (joined with offer info)
+│   └── gold/     daily_campaign_kpi (KPI by day × offer), publisher_risk_scoring
 ├── sources/
-│   ├── advertiser_reports/   file đối soát hằng tháng do advertiser gửi về (nguồn dữ liệu thứ 2, mô phỏng)
-│   ├── publisher_registry.csv.gz           1.200 publisher từng đăng ký (cho cohort)
-│   └── publisher_monthly_activity.csv.gz   đơn duyệt & lãi theo publisher × tháng, 12 tháng
-└── exports/      accounting_monthly_payout.csv     – bảng hoa hồng & khấu trừ thuế TNCN 10% cho kế toán
-                  advertiser_reconciliation_sample.csv – mẫu file đối soát gửi đối tác ngân hàng
-                  reports/  báo cáo Excel tự động: weekly_performance_*.xlsx, monthly_reconciliation_*.xlsx
+│   ├── advertiser_reports/                 monthly reconciliation files from advertisers (2nd data source, simulated)
+│   ├── publisher_registry.csv.gz           1,200 registered publishers (for cohorts)
+│   └── publisher_monthly_activity.csv.gz   approved orders & profit by publisher × month, 12 months
+└── exports/
+    ├── accounting_monthly_payout.csv       commission & 10% personal income tax for Accounting
+    ├── advertiser_reconciliation_sample.csv  sample reconciliation file for bank partners
+    └── reports/                            auto Excel reports: weekly_performance_*.xlsx, monthly_reconciliation_*.xlsx
 ```
 
-Bảng click giải nén ra khoảng 74,6 MB. Bản nén gzip chỉ còn 16,6 MB (giảm ~78%), đủ nhẹ để đưa lên GitHub và nạp vào Power BI.
+The click table is about 74.6 MB uncompressed. The gzip version is only 16.6 MB (~78% smaller), small enough for GitHub and Power BI.
 
-## Phụ lục B. Pipeline & kiểm tra chất lượng dữ liệu (`05_pipeline_automation/`)
+## Pipeline & Data Quality Checks (`05_pipeline_automation/`)
 
-`daily_etl_and_alert.py` chạy 4 bước:
+`daily_etl_and_alert.py` runs 4 steps:
 
-`daily_etl_and_alert.py` chạy 4 bước:
+1. **Ingestion:** read data from the Bronze and Silver layers.
+2. **Data quality:** check for missing primary keys, approved orders with negative margin, and negative time-to-convert.
+3. **Transformation:** aggregate KPIs by day × offer and write them to the Gold layer.
+4. **Risk alert:** print alerts for publishers with 5+ suspected bot leads, or an approval rate < 15%.
 
-1. **Ingestion:** đọc dữ liệu từ tầng Bronze và Silver.
-2. **Data Quality:** kiểm tra khóa chính bị thiếu, đơn đã duyệt mà margin âm, time-to-convert âm.
-3. **Transformation:** tổng hợp KPI theo ngày × offer và ghi vào tầng Gold.
-4. **Risk alert:** in cảnh báo cho publisher có từ 5 lead nghi bot trở lên, hoặc có tỷ lệ duyệt < 15%.
-
-## Phụ lục C. Cách chạy lại dự án
+## How to Run
 
 ```bash
 pip install -r requirements.txt
 
-# 1. Sinh dữ liệu mô phỏng 1 triệu click (ghi vào 01_data/raw/)
+# 1. Generate 1 million simulated clicks (written to 01_data/raw/)
 python 01_data/generate_1m_data.py
 
-# 2. Dựng các tầng Bronze / Silver / Gold và file export
+# 2. Build the Bronze / Silver / Gold layers and export files
 python 01_data/build_lakehouse.py
 
-# 3. Chạy pipeline kiểm tra chất lượng dữ liệu và cảnh báo rủi ro
+# 3. Run the data quality pipeline and risk alerts
 python 05_pipeline_automation/daily_etl_and_alert.py
 
-# 4. Sinh file đối soát của advertiser (nguồn dữ liệu thứ 2) và chạy báo cáo định kỳ ra Excel
+# 4. Generate advertiser reconciliation files (2nd data source) and run recurring Excel reports
 python 01_data/generate_advertiser_reports.py
-python 05_pipeline_automation/recurring_reports.py              # tuần & tháng gần nhất
+python 05_pipeline_automation/recurring_reports.py              # latest week & month
 python 05_pipeline_automation/recurring_reports.py --month 2026-08
 
-# 5. A/B test: power analysis, A/A test, thử nghiệm mô phỏng
+# 5. A/B test: power analysis, A/A test, simulated experiment
 python 03_analysis/ab_testing_payout.py
 
-# 6. Cohort: sinh lịch sử 12 tháng của publisher, rồi phân tích retention & LTV
+# 6. Cohorts: generate 12-month publisher history, then analyze retention & LTV
 python 01_data/generate_publisher_history.py
 python 03_analysis/cohort_retention.py
 
-# 7. (Tuỳ chọn) Tạo database SQLite/DuckDB để chạy các file SQL
+# 7. (Optional) Build a SQLite/DuckDB database to run the SQL files
 python 01_data/build_database.py
 ```
 
-## Phụ lục D. Hạn chế & hướng phát triển
+## Limitations & Next Steps
 
-- **Dữ liệu:** dữ liệu là giả lập. Kết quả cohort phản ánh các giả định churn đặt trong script sinh dữ liệu; giá trị của phần này nằm ở phương pháp.
-- **Múi giờ:** file dữ liệu gốc lưu timestamp theo UTC. Power BI, script đối soát và cohort đã quy đổi sang giờ Việt Nam; các file SQL KPI và gian lận vẫn đang dùng UTC.
-- **Định nghĩa rủi ro:** Python, SQL và DAX đang dùng ngưỡng khác nhau. Hướng tiếp theo là gộp thành một risk score có trọng số.
-- **File kế toán `accounting_monthly_payout.csv`:** đang cộng dồn cả 2 tháng và tính theo dữ liệu tracking. Bảng chi trả theo từng tháng, dựa trên đơn đã được advertiser xác nhận, nằm trong file đối soát `monthly_reconciliation_<tháng>.xlsx`.
-- **Pipeline:** hiện xử lý lại toàn bộ dữ liệu mỗi lần chạy. Hướng tiếp theo là chạy theo lịch, chỉ xử lý phần dữ liệu mới (incremental), và gửi cảnh báo qua email/Slack.
-
----
-
-## Phụ lục E. Tài liệu ôn phỏng vấn
-
-- [`docs/AP-TRIS_cheat_sheet.md`](docs/AP-TRIS_cheat_sheet.md): câu mở đầu, 10 con số cần thuộc, pitch 4–5 phút, câu hỏi bẫy thường gặp, ôn nhanh A/B test & cohort.
+- **Data:** All data is simulated. Cohort results reflect the churn assumptions in the generator script; the value of this part is the method.
+- **Time zone:** Raw data stores timestamps in UTC. Power BI, reconciliation, and cohort scripts convert to Vietnam time; the KPI and fraud SQL files still use UTC.
+- **Risk definition:** Python, SQL, and DAX use different thresholds. Next step: combine them into one weighted risk score.
+- **Accounting file `accounting_monthly_payout.csv`:** currently adds up both months and uses tracking data. The monthly payout table, based on advertiser-confirmed orders, is in `monthly_reconciliation_<month>.xlsx`.
+- **Pipeline:** currently reprocesses all data on every run. Next step: run on a schedule, process only new data (incremental), and send alerts by email/Slack.
