@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Câu mở đầu (bắt buộc nói)
+## 1. Giới thiệu ngắn
 
 "Em biết vị trí này đứng giữa team tối ưu chiến dịch và team traffic, nên em làm một dự án đóng đúng vai đó. **Dữ liệu là mô phỏng:** em tự sinh 1 triệu click của một mạng affiliate theo đúng logic nghiệp vụ, rồi đặt ra những câu hỏi mà hai team thường mang đến cho DA."
 
@@ -13,7 +13,7 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 
 ---
 
-## 2. Mười con số cần thuộc
+## 2. Mười con số chính
 
 | # | Chỉ số | Giá trị |
 |---|---|---|
@@ -30,7 +30,7 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 
 ---
 
-## 3. Pitch 4–5 phút: chuỗi câu hỏi từ hai team
+## 3. Trình bày 4–5 phút: chuỗi câu hỏi từ hai team
 
 | # | Phần | Nói gì (ý chính) | Số cần nhớ | Câu chuyển ý |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 
 ---
 
-## 4. Câu hỏi bẫy hay gặp ở mạng affiliate
+## 4. Câu hỏi thường gặp ở mạng affiliate
 
 **"Kênh nào tốt nhất, TikTok hay Facebook?"**
 → "Ban đầu em thấy TikTok có tỷ lệ duyệt thấp hơn (60% so với 70%). Đào sâu thì nguyên nhân là một publisher gian lận thuộc nhóm TikTok kéo trung bình xuống. Loại nhóm gian lận ra thì các kênh đều khoảng 69–71%. Bài học của em là phải tách nhiễu gian lận trước rồi mới so sánh kênh." *(Câu trả lời này cho thấy tư duy phân tích, nên dùng.)*
@@ -76,7 +76,7 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 
 ---
 
-## 5. KHÔNG được nói (README cũ ghi sai)
+## 5. Các điểm đã sửa so với bản cũ
 
 - ~~"BFSI chiếm 68% lợi nhuận"~~ → số đúng là 42,5%
 - ~~"TikTok duyệt 68,2% so với Facebook 49,5%"~~ → sai
@@ -84,11 +84,11 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 - ~~"Tăng 22,4% thẻ duyệt, lãi tăng 14,8%"~~ → dùng kết quả mới: sản lượng +14% (có ý nghĩa), lãi chưa có ý nghĩa thống kê
 - ~~"Lưu bằng Parquet, giảm 89%, nhanh gấp 10 lần"~~ → thực tế là CSV nén gzip (74,6MB giải nén xuống 16,6MB)
 - ~~LEAD, Chi-Square, dbt~~ → code không dùng. (Được nói: `LAG()` có trong `06_weekly_wow_report.sql`; t-test có trong A/B test.)
-- ~~Số liệu thật của MOSAIC/AccessTrade~~ → dữ liệu giả lập
+- ~~Số liệu thật của một mạng affiliate~~ → dữ liệu giả lập
 
 ---
 
-## 6. Map JD MOSAIC → nên nói gì
+## 6. Liên hệ với yêu cầu công việc
 
 | Dòng JD | Chiến lược | Câu nói / minh chứng |
 |---|---|---|
@@ -99,12 +99,12 @@ Vì sao nên nói vậy: người phỏng vấn ở mạng affiliate sẽ nhận
 | **A/B test & cohort** | **Dự án là chính.** Học kỹ mục 7 | Xem mục 7. |
 | Ngân hàng, tài chính | Dự án + hiểu biết | CPA/CPL chỉ trả tiền khi hồ sơ được duyệt; đơn Pending chờ ngân hàng chốt cuối tháng. |
 
-**Mẹo khi bị hỏi SQL "câu khó nhất em từng viết":**
+**Ví dụ: câu SQL khó nhất trong dự án**
 → "Câu đối soát. Em phải dùng `FULL OUTER JOIN` vì có đơn chỉ nằm ở phía sàn, có đơn chỉ nằm ở phía advertiser. Sau đó dùng `CASE WHEN` theo thứ tự ưu tiên để phân loại: thiếu ở advertiser, thiếu trong tracking, đơn pending đã chốt, lệch trạng thái, lệch tiền. Điểm khó là phải tách đơn pending đã được ngân hàng chốt duyệt ra khỏi phần chênh lệch, nếu không sẽ báo động nhầm. Kết quả: chênh lệch không giải thích được −2,1%."
 
 ---
 
-## 7. Học nhanh A/B test & Cohort (đọc 15 phút)
+## 7. Tóm tắt A/B test & Cohort
 
 ### 7.1. A/B test: 8 khái niệm, mỗi khái niệm gắn một con số của dự án
 
