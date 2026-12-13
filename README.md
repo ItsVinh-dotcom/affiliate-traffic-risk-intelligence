@@ -181,7 +181,7 @@ LIMIT 20;
 
 ![Page 2 – Campaigns & Channels](04_powerbi/dashboard_screenshots/page2_campaign_channel.png)
 
-*Look at: the "before & after removing fraud" bar chart. This is where the investigation in section 3 starts.*
+*Look at: the "before & after removing fraud" column chart. This is where the investigation in section 3 starts.*
 
 **Page 3 – Fraud Risk**
 

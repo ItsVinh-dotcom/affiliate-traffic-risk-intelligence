@@ -160,10 +160,10 @@ Flagged Publishers = COUNTROWS(FILTER(VALUES('dim_publishers'[publisher_id]), [B
 
 ### Publisher Risk Status
 
-Ưu tiên: bot (≥ 5 lead < 5 giây) → tỷ lệ duyệt thấp (≥ 20 đơn, < 15%) → watchlist (≥ 10 đơn, < 25%).
+Ưu tiên: bot (≥ 5 lead < 5 giây) → tỷ lệ duyệt thấp (≥ 20 đơn, < 15%) → watchlist (≥ 10 đơn, < 25%). Chỉ tính khi đang xét 1 publisher, nên dòng Total của bảng để trống.
 
 ```dax
-Publisher Risk Status = SWITCH(TRUE(), [Bot Lead Count] >= 5, "🔴 BOT - Hold payout", [Total Conversions] >= 20 && [Approval Rate %] < 0.15, "🔴 LOW APPROVAL - Audit", [Total Conversions] >= 10 && [Approval Rate %] < 0.25, "🟡 WATCHLIST", "🟢 NORMAL")
+Publisher Risk Status = IF(HASONEVALUE('dim_publishers'[publisher_id]), SWITCH(TRUE(), [Bot Lead Count] >= 5, "🔴 BOT - Hold payout", [Total Conversions] >= 20 && [Approval Rate %] < 0.15, "🔴 LOW APPROVAL - Audit", [Total Conversions] >= 10 && [Approval Rate %] < 0.25, "🟡 WATCHLIST", "🟢 NORMAL"))
 ```
 
 ---

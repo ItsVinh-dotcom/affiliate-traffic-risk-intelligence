@@ -57,7 +57,7 @@ table _Measures
 		formatString: 0.0%
 		lineageTag: d3ae32a8-52f8-448d-9db6-6c27e8582751
 
-	measure 'Publisher Risk Status' = SWITCH(TRUE(), [Bot Lead Count] >= 5, "🔴 BOT - Hold payout", [Total Conversions] >= 20 && [Approval Rate %] < 0.15, "🔴 LOW APPROVAL - Audit", [Total Conversions] >= 10 && [Approval Rate %] < 0.25, "🟡 WATCHLIST", "🟢 NORMAL")
+	measure 'Publisher Risk Status' = IF(HASONEVALUE('dim_publishers'[publisher_id]), SWITCH(TRUE(), [Bot Lead Count] >= 5, "🔴 BOT - Hold payout", [Total Conversions] >= 20 && [Approval Rate %] < 0.15, "🔴 LOW APPROVAL - Audit", [Total Conversions] >= 10 && [Approval Rate %] < 0.25, "🟡 WATCHLIST", "🟢 NORMAL"))
 		lineageTag: 7cfaccbc-1366-4b4e-8536-83c7c52f0bf8
 
 	measure 'Approval Rate % (excl. Flagged)' = CALCULATE([Approval Rate %], KEEPFILTERS('dim_publishers'[status] <> "Flagged"))

@@ -177,8 +177,150 @@
             }
           }
         }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "122.7D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_publishers.publisher_id"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "265.5D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_publishers.traffic_channel"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "100.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_publishers.tier"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "106.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Conversions"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "126.1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Approval Rate %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "111.6D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Bot Lead Count"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "122.7D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Leaked Payout (M VND)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "241.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Publisher Risk Status"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

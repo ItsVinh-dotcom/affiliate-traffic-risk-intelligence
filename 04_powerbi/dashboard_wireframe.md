@@ -32,8 +32,8 @@ Mọi trang đều có thanh tiêu đề và bộ lọc thời gian. Bộ lọc 
 **Biểu đồ:**
 
 - **Đường:** doanh thu và lãi gộp theo ngày, đơn vị triệu VNĐ.
-- **Thanh ngang:** doanh thu và lãi gộp theo ngành hàng, đơn vị tỷ VNĐ. Ngân hàng – Tài chính dẫn đầu.
-- **Thanh ngang:** xếp hạng 25 offer theo lãi gộp. Dẫn đầu là VIB Financial Super Card.
+- **Cột:** doanh thu và lãi gộp theo ngành hàng, đơn vị tỷ VNĐ. Ngân hàng – Tài chính dẫn đầu.
+- **Thanh ngang "Top 5 offer theo lãi gộp"** (bộ lọc Top N trên visual). Dẫn đầu là VIB Financial Super Card. Bảng ở trang 2 có đủ 25 offer.
 
 ---
 
@@ -45,7 +45,7 @@ Mọi trang đều có thanh tiêu đề và bộ lọc thời gian. Bộ lọc 
 
 **Biểu đồ:**
 
-- **Thanh ngang "Tỷ lệ duyệt theo kênh: trước & sau khi loại traffic gian lận"** (dùng `Approval Rate %` và `Approval Rate % (excl. Flagged)`). Đây là biểu đồ mở đầu phần điều tra: TikTok 60,0% → 70,7%, SEO 53,3% → 69,0% sau khi loại gian lận.
+- **Cột "Tỷ lệ duyệt theo kênh: trước & sau khi loại traffic gian lận"** (dùng `Approval Rate %` và `Approval Rate % (excl. Flagged)`). Đây là biểu đồ mở đầu phần điều tra: TikTok 60,0% → 70,7%, SEO 53,3% → 69,0% sau khi loại gian lận.
 - **Phân tán theo offer:** trục X là tỷ lệ duyệt, trục Y là lãi gộp, kích thước bong bóng là số đơn duyệt, màu theo ngành hàng.
 - **Bảng chi tiết offer:** click, đơn, CR, đơn duyệt, tỷ lệ duyệt, doanh thu, lãi gộp, margin %, EPC. Sắp xếp theo lãi gộp giảm dần.
 
@@ -70,4 +70,4 @@ Mọi trang đều có thanh tiêu đề và bộ lọc thời gian. Bộ lọc 
 
 - **Cột "Phân phối thời gian từ click đến điền form":** chia 6 nhóm, từ < 5 giây đến > 30 phút. Nhóm < 5 giây có ~6.000 đơn, trong khi nhóm 5–60 giây gần như trống. Đây là dấu hiệu bot, vì người thật không điền form nhanh như vậy.
 - **Thanh ngang "Lý do bị từ chối / gắn cờ":** số đơn bị từ chối theo từng lý do.
-- **Bảng chấm điểm rủi ro publisher:** publisher, kênh, hạng, số đơn, tỷ lệ duyệt, số lead < 5 giây, tiền trả sai, đánh giá rủi ro (`Publisher Risk Status`). Sắp xếp theo số lead nghi bot giảm dần, nên 5 publisher gian lận nằm ở đầu bảng.
+- **Bảng chấm điểm rủi ro publisher:** publisher, kênh, hạng, số đơn, tỷ lệ duyệt, số lead < 5 giây, tiền trả sai, đánh giá rủi ro (`Publisher Risk Status`). Sắp xếp theo số lead nghi bot giảm dần, nên 5 publisher gian lận nằm ở đầu bảng. Dòng Total để trống cột đánh giá rủi ro.

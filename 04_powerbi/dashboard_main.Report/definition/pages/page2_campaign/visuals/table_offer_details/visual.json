@@ -237,8 +237,206 @@
             }
           }
         }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "256.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_offers.offer_name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "148.7D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_offers.vertical"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72.3D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_offers.payout_model"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Clicks"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "64.3D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Conversions"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "56.3D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.CR %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "88.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Approved Conversions"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "90.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Approval Rate %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "112.5D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Revenue (M VND)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "91.6D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Margin (M VND)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Gross Margin %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "54.7D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.EPC (VND)"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }
